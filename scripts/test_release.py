@@ -39,6 +39,20 @@ class ReleasePlanTests(unittest.TestCase):
             self.assertNotEqual(failed.returncode, 0)
             self.assertEqual(failed.stdout, b"")
 
+    def test_manual_wheel_upload_and_both_macos_consumers(self):
+        flow = (ROOT / ".github/workflows/release.yml").read_text()
+        python = flow.split("  publish-python:\n", 1)[1].split("  smoke-test-node:", 1)[0]
+        self.assertIn("if: github.event_name == 'workflow_dispatch' && inputs.publish_python", python)
+        for job in ("npm-provenance", "publish-node"):
+            self.assertIn("&& !inputs.publish_python", flow.split(f"  {job}:\n")[1].split("    steps:")[0])
+        for file in ("release.yml", "rehearsal.yml"):
+            workflow = (ROOT / ".github/workflows" / file).read_text()
+            macos = workflow.split("  smoke-artifact-macos:\n")[1].split("\n\n")[0]
+            self.assertIn("scripts/smoke-node.mjs", macos)
+            for py in ("3.10", "3.13"):
+                self.assertIn(f'python-version: "{py}"', macos)
+            self.assertEqual(macos.count("acceptance-reference/smoke-python.py"), 2)
+
     def test_complete_tag_plan_is_accepted(self):
         plan = self.plan()
         module.validate(ROOT, plan, "refs/tags/v" + plan["version"])

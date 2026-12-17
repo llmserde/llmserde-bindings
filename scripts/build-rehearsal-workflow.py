@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-SELECTED = {"prepare", "build-node", "pack-node", "smoke-artifact-node", "build-python", "smoke-artifact-python"}
+SELECTED = {"prepare", "build-node", "pack-node", "smoke-artifact-node", "smoke-artifact-macos", "build-python", "smoke-artifact-python"}
 
 
 def render():

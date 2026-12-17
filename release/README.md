@@ -89,3 +89,16 @@ or partial publication. Publish the root last. Approve the protected npm
 verification job once all nine are available. It compares every public
 archive against the tested bytes before the clean-install matrix runs.
 Later versions publish directly in the protected job with npm provenance.
+
+## Python publication
+
+A tag push builds and tests the five wheels without uploading to PyPI.
+When the project owner has configured the PyPI GitHub publisher, dispatch
+the Release workflow on the matching tag with `publish_python` checked.
+That run verifies the same immutable sources, builds and tests each platform,
+and requests the protected release review. It skips npm signing and publishing.
+Review that run's wheel checksums and test results before approval.
+
+The macOS builds target each native CPU. The arm64 install job verifies
+Node.js, Python 3.10 and Python 3.13 on one host. Each smoke test still
+installs the downloaded archives into a separate temporary consumer.
