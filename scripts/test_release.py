@@ -3,6 +3,8 @@ import importlib.util
 import json
 from pathlib import Path
 import unittest
+import subprocess
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("release_check", ROOT / "scripts/verify-release.py")
@@ -15,6 +17,27 @@ class ReleasePlanTests(unittest.TestCase):
         for entry in plan["siblings"].values():
             entry["sha"] = "a" * 40
         return plan
+
+    def test_npm_uses_local_archives_and_checks_all_before_listing_root_last(self):
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            (work / "node").mkdir()
+            (work / "dist").mkdir()
+            data = (ROOT / "node/package.json").read_text()
+            (work / "node/package.json").write_text(data)
+            meta = json.loads(data)
+            names = [*meta["optionalDependencies"], meta["name"]]
+            index = {name: f"{name}-{meta['version']}.tgz" for name in names}
+            (work / "dist/packages.json").write_text(json.dumps(index))
+            for filename in index.values():
+                (work / "dist" / filename).write_bytes(b"fixture")
+            command = ["node", str(ROOT / "scripts/npm-archives.mjs"), "--list"]
+            paths = subprocess.check_output(command, cwd=work, text=True)
+            self.assertEqual(paths.splitlines(), ["./dist/" + f for f in index.values()])
+            (work / "dist" / index[names[-2]]).unlink()
+            failed = subprocess.run(command, cwd=work, capture_output=True)
+            self.assertNotEqual(failed.returncode, 0)
+            self.assertEqual(failed.stdout, b"")
 
     def test_complete_tag_plan_is_accepted(self):
         plan = self.plan()

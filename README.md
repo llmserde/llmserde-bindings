@@ -5,8 +5,9 @@ rejected. These native bindings expose the core parsing subset, including
 `acceptance-report/0.1`. They do not call models or execute tools. Offline parsing
 requires no account, endpoint, llmserde service or proprietary application.
 
-**Public source for 0.1.0.** Build the wheel or native addon from source
-while publication to PyPI and npm is pending.
+**Version 0.1.0.** Check the [release record](https://llmserde.org/launch.html)
+for PyPI and npm availability on your platform or
+[build the wheel or native addon from source](#build-and-verify).
 
 ## Python
 

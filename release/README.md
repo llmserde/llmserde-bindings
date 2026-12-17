@@ -72,3 +72,20 @@ packages being built, which cannot exist in the registry before first release.
 The published package retains its exact-version native optional dependencies.
 Invoke the installed tools with `node scripts/node-tools.mjs napi ...` or
 `node scripts/node-tools.mjs jest --runInBand` from the repository root.
+
+## First npm publication
+
+The tag workflow uses the GitHub runner's npm signer to produce one Sigstore
+bundle per tested tarball for 0.1.0. Download `npm-tarballs` into `dist/`
+and `npm-provenance` into `provenance/` from that same release run. Check the
+artifact digests, the source manifest and the signed identities. Never use
+rehearsal artifacts for an upload.
+
+Run `node scripts/npm-archives.mjs --list` in the tagged checkout. For each
+listed path, use the owner's local npm login and the matching signature with
+`npm publish "$archive" --ignore-scripts --access public --provenance-file "provenance/$(basename "$archive").sigstore"`.
+Confirm the public digest after each platform package. Stop on any mismatch
+or partial publication. Publish the root last. Approve the protected npm
+verification job once all nine are available. It compares every public
+archive against the tested bytes before the clean-install matrix runs.
+Later versions publish directly in the protected job with npm provenance.

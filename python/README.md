@@ -1,9 +1,11 @@
 # llmserde for Python
 
 Native local parsing with an inspectable `acceptance-report/0.1` envelope.
-The 0.1.0 source is public. While publication to PyPI is pending, build
-the wheel from identified source. See the [bindings overview](../README.md) for scope
-and artifact verification. No model endpoint is needed to parse text.
+Check the [release record](https://llmserde.org/launch.html) for PyPI availability
+of version 0.1.0 on your platform. If available, install it with
+`python -m pip install llmserde==0.1.0` or
+[build and verify a wheel from source](https://github.com/llmserde/llmserde-bindings#build-and-verify).
+No model endpoint is needed to parse text.
 
 ```python
 import llmserde

@@ -205,6 +205,7 @@ jobs:
           node ../scripts/node-tools.mjs napi artifacts --output-dir ../artifacts
           cd ..
           node scripts/pack-node.mjs
+          node scripts/npm-archives.mjs --list
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: npm-tarballs
@@ -235,13 +236,42 @@ jobs:
       - name: Install and execute packed archives outside the checkout
         run: node --unhandled-rejections=strict scripts/smoke-node.mjs
 
+  npm-provenance:
+    permissions:
+      contents: read
+      id-token: write
+    if: github.event.repository.private == false
+    name: Prepare npm provenance
+    needs: [prepare, publication-ci, smoke-artifact-node, smoke-artifact-python]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: npm-tarballs
+          path: dist
+      - name: Sign each tested first-release archive with GitHub OIDC
+        if: needs.prepare.outputs.version == '0.1.0'
+        run: node scripts/npm-archives.mjs --sign-first-release
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: needs.prepare.outputs.version == '0.1.0'
+        with:
+          name: npm-provenance
+          path: provenance
+          if-no-files-found: error
+
   publish-node:
     permissions:
       contents: read
       id-token: write
     if: github.event.repository.private == false
     name: publish to npm
-    needs: [prepare, publication-ci, smoke-artifact-node, smoke-artifact-python]
+    needs: [prepare, npm-provenance]
     runs-on: ubuntu-latest
     environment: release
     steps:
@@ -256,16 +286,28 @@ jobs:
         with:
           name: npm-tarballs
           path: dist
-      - name: Publish the exact tested platform archives, then root
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-          RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
+      - name: Verify the owner-published first release
+        if: needs.prepare.outputs.version == '0.1.0'
         run: |
           set -euo pipefail
-          for archive in dist/llmserde-*-"${RELEASE_VERSION}".tgz; do
-            npm publish "$archive" --access public --provenance
-          done
-          npm publish "dist/llmserde-${RELEASE_VERSION}.tgz" --access public --provenance
+          archives=$(node scripts/npm-archives.mjs --list)
+          while IFS= read -r archive; do
+            file=$(basename "$archive")
+            name=${file%-0.1.0.tgz}
+            curl --fail --silent --show-error --retry 4 --retry-all-errors \
+              "https://registry.npmjs.org/$name/-/$file" --output published.tgz
+            cmp published.tgz "$archive"
+          done <<< "$archives"
+      - name: Publish the exact tested platform archives, then root
+        if: needs.prepare.outputs.version != '0.1.0'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          archives=$(node scripts/npm-archives.mjs --list)
+          while IFS= read -r archive; do
+            npm publish "$archive" --ignore-scripts --access public --provenance
+          done <<< "$archives"
 
   build-python:
     needs: prepare

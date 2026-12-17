@@ -1,8 +1,10 @@
 # llmserde for Node.js and TypeScript
 
 Native local parsing with an inspectable `acceptance-report/0.1` envelope.
-The 0.1.0 source is public. While publication to npm is pending, build
-the native addon from identified source. See the [bindings overview](../README.md).
+Check the [release record](https://llmserde.org/launch.html) for npm availability
+of version 0.1.0 on your platform. If available, install it with
+`npm install --save-exact llmserde@0.1.0` or
+[build the native addon from source](https://github.com/llmserde/llmserde-bindings#build-and-verify).
 Only Node.js is in the tested runtime scope; Bun, Deno and browser execution are
 not certified by the Node addon build.
 
