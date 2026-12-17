@@ -1,0 +1,40 @@
+[build-system]
+requires = ["maturin==1.15.0"]
+build-backend = "maturin"
+
+[project]
+name = "llmserde"
+version = "0.1.0"
+description = "Parse LLM JSON with explicit acceptance evidence and optional runtime decoding"
+license = { text = "MIT OR Apache-2.0" }
+readme = "README.md"
+requires-python = ">=3.10"
+keywords = ["llm", "json", "sanitize", "pyo3"]
+authors = [{ name = "llmserde maintainers" }]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "License :: OSI Approved :: Apache Software License",
+]
+
+[project.urls]
+Homepage = "https://github.com/llmserde/llmserde-bindings"
+Repository = "https://github.com/llmserde/llmserde-bindings"
+"Bug Tracker" = "https://github.com/llmserde/llmserde-bindings/issues"
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "maturin==1.15.0"]
+
+[tool.maturin]
+features = ["pyo3/extension-module"]
+# Ship the type stubs and the PEP 561 marker alongside the extension.
+include = [
+    { path = "THIRD_PARTY_NOTICES/**/*", format = "wheel" },
+    { path = "llmserde.pyi", format = "wheel" },
+    { path = "py.typed", format = "wheel" },
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

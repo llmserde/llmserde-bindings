@@ -1,0 +1,1 @@
+{"name":"llmserde-validator-recipes","version":"0.0.0","private":true,"dependencies":{"zod":"4.5.4"}}

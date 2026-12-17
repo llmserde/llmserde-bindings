@@ -1,0 +1,26 @@
+name: Workflow lint
+
+# Deliberately a second file running the same check as the `workflows` job in
+# `ci.yml`. A workflow GitHub declines cannot report its own breakage, so the
+# check that catches it must not live only inside the file it is checking.
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  actionlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: .github/lint-workflows.sh
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/build-rehearsal-workflow.py --check
+      - run: python scripts/test_release.py

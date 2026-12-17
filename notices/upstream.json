@@ -1,0 +1,122 @@
+{
+  "jsonschema-regex@0.49.9": {
+    "files": [
+      {
+        "path": "upstream/Stranger6667-jsonschema-4ad172231ae487511bfc4cf3199d7edab328923b/LICENSE",
+        "sha256": "117829c3ca21efb132d81a44b55363d395ab8eea18526873bc828da4c0e5f038",
+        "upstream_path": "LICENSE",
+        "url": "https://raw.githubusercontent.com/Stranger6667/jsonschema/4ad172231ae487511bfc4cf3199d7edab328923b/LICENSE"
+      }
+    ],
+    "git_sha": "4ad172231ae487511bfc4cf3199d7edab328923b",
+    "repository": "https://github.com/Stranger6667/jsonschema"
+  },
+  "jsonschema-value@0.49.9": {
+    "files": [
+      {
+        "path": "upstream/Stranger6667-jsonschema-4ad172231ae487511bfc4cf3199d7edab328923b/LICENSE",
+        "sha256": "117829c3ca21efb132d81a44b55363d395ab8eea18526873bc828da4c0e5f038",
+        "upstream_path": "LICENSE",
+        "url": "https://raw.githubusercontent.com/Stranger6667/jsonschema/4ad172231ae487511bfc4cf3199d7edab328923b/LICENSE"
+      }
+    ],
+    "git_sha": "4ad172231ae487511bfc4cf3199d7edab328923b",
+    "repository": "https://github.com/Stranger6667/jsonschema"
+  },
+  "napi-build@2.4.1": {
+    "files": [
+      {
+        "path": "upstream/napi-rs-napi-rs-956e4525fea6a676ea3680b711382f167b899af9/LICENSE",
+        "sha256": "3f1ce66533302df3a32edbfdfc0b78f0dd34659e4c1f5817162e5ea3c2297215",
+        "upstream_path": "LICENSE",
+        "url": "https://raw.githubusercontent.com/napi-rs/napi-rs/956e4525fea6a676ea3680b711382f167b899af9/LICENSE"
+      }
+    ],
+    "git_sha": "956e4525fea6a676ea3680b711382f167b899af9",
+    "repository": "https://github.com/napi-rs/napi-rs"
+  },
+  "napi-derive-backend@6.1.2": {
+    "files": [
+      {
+        "path": "upstream/napi-rs-napi-rs-956e4525fea6a676ea3680b711382f167b899af9/LICENSE",
+        "sha256": "3f1ce66533302df3a32edbfdfc0b78f0dd34659e4c1f5817162e5ea3c2297215",
+        "upstream_path": "LICENSE",
+        "url": "https://raw.githubusercontent.com/napi-rs/napi-rs/956e4525fea6a676ea3680b711382f167b899af9/LICENSE"
+      }
+    ],
+    "git_sha": "956e4525fea6a676ea3680b711382f167b899af9",
+    "repository": "https://github.com/napi-rs/napi-rs"
+  },
+  "napi-derive@3.6.3": {
+    "files": [
+      {
+        "path": "upstream/napi-rs-napi-rs-956e4525fea6a676ea3680b711382f167b899af9/LICENSE",
+        "sha256": "3f1ce66533302df3a32edbfdfc0b78f0dd34659e4c1f5817162e5ea3c2297215",
+        "upstream_path": "LICENSE",
+        "url": "https://raw.githubusercontent.com/napi-rs/napi-rs/956e4525fea6a676ea3680b711382f167b899af9/LICENSE"
+      }
+    ],
+    "git_sha": "956e4525fea6a676ea3680b711382f167b899af9",
+    "repository": "https://github.com/napi-rs/napi-rs"
+  },
+  "napi-sys@3.3.0": {
+    "files": [
+      {
+        "path": "upstream/napi-rs-napi-rs-679eb79f5cf3c7c6b2850f4ab46092126f23dc5c/LICENSE",
+        "sha256": "3f1ce66533302df3a32edbfdfc0b78f0dd34659e4c1f5817162e5ea3c2297215",
+        "upstream_path": "LICENSE",
+        "url": "https://raw.githubusercontent.com/napi-rs/napi-rs/679eb79f5cf3c7c6b2850f4ab46092126f23dc5c/LICENSE"
+      }
+    ],
+    "git_sha": "679eb79f5cf3c7c6b2850f4ab46092126f23dc5c",
+    "repository": "https://github.com/napi-rs/napi-rs"
+  },
+  "napi@3.12.2": {
+    "files": [
+      {
+        "path": "upstream/napi-rs-napi-rs-444bf29b8534216dd1cec4695a71e5996a173e87/LICENSE",
+        "sha256": "3f1ce66533302df3a32edbfdfc0b78f0dd34659e4c1f5817162e5ea3c2297215",
+        "upstream_path": "LICENSE",
+        "url": "https://raw.githubusercontent.com/napi-rs/napi-rs/444bf29b8534216dd1cec4695a71e5996a173e87/LICENSE"
+      }
+    ],
+    "git_sha": "444bf29b8534216dd1cec4695a71e5996a173e87",
+    "repository": "https://github.com/napi-rs/napi-rs"
+  },
+  "r-efi@5.3.0": {
+    "files": [
+      {
+        "path": "upstream/r-efi-r-efi-97b55bed1c2c91dcbf787674849f05337ff80b33/AUTHORS",
+        "sha256": "ff92bed461f50338dd703a9ba9aee496a425957873df1d91192776e4bdf5dda7",
+        "upstream_path": "AUTHORS",
+        "url": "https://raw.githubusercontent.com/r-efi/r-efi/97b55bed1c2c91dcbf787674849f05337ff80b33/AUTHORS"
+      }
+    ],
+    "git_sha": "97b55bed1c2c91dcbf787674849f05337ff80b33",
+    "repository": "https://github.com/r-efi/r-efi"
+  },
+  "uuid-simd@0.8.0": {
+    "files": [
+      {
+        "path": "upstream/Nugine-simd-d74c030d9dc4f3cae02146d1f497ff62726ef09a/LICENSE",
+        "sha256": "71674605ec4c087fe9eb534e3e4f9e26eb2e4aabcd76a29fd156c6a844d44b3d",
+        "upstream_path": "LICENSE",
+        "url": "https://raw.githubusercontent.com/Nugine/simd/d74c030d9dc4f3cae02146d1f497ff62726ef09a/LICENSE"
+      }
+    ],
+    "git_sha": "d74c030d9dc4f3cae02146d1f497ff62726ef09a",
+    "repository": "https://github.com/Nugine/simd"
+  },
+  "vsimd@0.8.0": {
+    "files": [
+      {
+        "path": "upstream/Nugine-simd-d74c030d9dc4f3cae02146d1f497ff62726ef09a/LICENSE",
+        "sha256": "71674605ec4c087fe9eb534e3e4f9e26eb2e4aabcd76a29fd156c6a844d44b3d",
+        "upstream_path": "LICENSE",
+        "url": "https://raw.githubusercontent.com/Nugine/simd/d74c030d9dc4f3cae02146d1f497ff62726ef09a/LICENSE"
+      }
+    ],
+    "git_sha": "d74c030d9dc4f3cae02146d1f497ff62726ef09a",
+    "repository": "https://github.com/Nugine/simd"
+  }
+}

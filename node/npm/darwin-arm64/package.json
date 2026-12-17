@@ -1,0 +1,33 @@
+{
+  "name": "llmserde-darwin-arm64",
+  "version": "0.1.0",
+  "os": [
+    "darwin"
+  ],
+  "cpu": [
+    "arm64"
+  ],
+  "main": "llmserde.darwin-arm64.node",
+  "files": [
+    "llmserde.darwin-arm64.node"
+  ],
+  "description": "Rust-powered LLM JSON parsing with explicit acceptance evidence",
+  "keywords": [
+    "llm",
+    "json",
+    "napi",
+    "rust",
+    "repair",
+    "sanitize"
+  ],
+  "homepage": "https://github.com/llmserde/llmserde-bindings#readme",
+  "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/llmserde/llmserde-bindings.git",
+    "directory": "node"
+  },
+  "bugs": {
+    "url": "https://github.com/llmserde/llmserde-bindings/issues"
+  }
+}

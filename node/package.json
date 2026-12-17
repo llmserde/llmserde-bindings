@@ -1,0 +1,70 @@
+{
+  "name": "llmserde",
+  "version": "0.1.0",
+  "description": "Rust-powered LLM JSON parsing with explicit acceptance evidence",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/llmserde/llmserde-bindings.git",
+    "directory": "node"
+  },
+  "homepage": "https://github.com/llmserde/llmserde-bindings#readme",
+  "bugs": {
+    "url": "https://github.com/llmserde/llmserde-bindings/issues"
+  },
+  "scripts": {
+    "build": "napi build --platform --release",
+    "build:debug": "napi build --platform",
+    "test": "jest"
+  },
+  "keywords": [
+    "llm",
+    "json",
+    "napi",
+    "rust",
+    "repair",
+    "sanitize"
+  ],
+  "license": "MIT OR Apache-2.0",
+  "napi": {
+    "binaryName": "llmserde",
+    "targets": [
+      "x86_64-unknown-linux-gnu",
+      "aarch64-unknown-linux-gnu",
+      "x86_64-unknown-linux-musl",
+      "aarch64-unknown-linux-musl",
+      "x86_64-apple-darwin",
+      "aarch64-apple-darwin",
+      "x86_64-pc-windows-msvc",
+      "aarch64-pc-windows-msvc"
+    ]
+  },
+  "devDependencies": {
+    "@napi-rs/cli": "^3.7.4",
+    "jest": "^30.4.2",
+    "typescript": "5.9.3"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "README.md",
+    "report.js",
+    "report.d.ts"
+  ],
+  "optionalDependencies": {
+    "llmserde-darwin-arm64": "0.1.0",
+    "llmserde-darwin-x64": "0.1.0",
+    "llmserde-linux-arm64-gnu": "0.1.0",
+    "llmserde-linux-arm64-musl": "0.1.0",
+    "llmserde-linux-x64-gnu": "0.1.0",
+    "llmserde-linux-x64-musl": "0.1.0",
+    "llmserde-win32-arm64-msvc": "0.1.0",
+    "llmserde-win32-x64-msvc": "0.1.0"
+  },
+  "overrides": {
+    "brace-expansion": "^5.0.8"
+  }
+}

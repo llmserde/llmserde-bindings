@@ -1,0 +1,2 @@
+# Original upstream notice bytes are hashed; checkout must not rewrite CR/LF.
+/notices/upstream/** -text
