@@ -15,9 +15,28 @@ const platformPackage = `llmserde-${process.platform}-${process.arch}${suffix}`;
 if (!index[platformPackage] || !index.llmserde) throw new Error(`missing packed artifact: ${platformPackage}`);
 const work = mkdtempSync(join(tmpdir(), 'llmserde-install-'));
 writeFileSync(join(work, 'package.json'), '{"private":true}');
-const install = spawnSync('npm', ['install', '--ignore-scripts', '--omit=optional', resolve(artifacts, index[platformPackage]), resolve(artifacts, index.llmserde)], { cwd: work, stdio: 'inherit', shell: process.platform === 'win32' });
+const auto = process.argv[3] === '--auto-platform';
+const inputs = auto ? [resolve(artifacts, index.llmserde)]
+  : ['--omit=optional', resolve(artifacts, index[platformPackage]), resolve(artifacts, index.llmserde)];
+const install = spawnSync('npm', ['install', '--ignore-scripts', '--no-audit', ...inputs],
+  { cwd: work, stdio: 'inherit', shell: process.platform === 'win32' });
 if (install.status !== 0) throw new Error('packed npm artifact installation failed');
 const require = createRequire(join(work, 'package.json'));
+if (auto) {
+  const pins = JSON.parse(readFileSync('release/npm-platforms-0.1.0.json'));
+  const root = require('llmserde/package.json');
+  deepStrictEqual(root.optionalDependencies, Object.fromEntries(Object.keys(pins).map(k => [k, '0.1.0'])));
+  const lock = require('./package-lock.json').packages;
+  strictEqual(lock['node_modules/' + platformPackage].integrity, pins[platformPackage]);
+  strictEqual(require(platformPackage + '/package.json').version, '0.1.0');
+  // Simulate the unsupported architecture with the packed loader. It must
+  // explain the limitation before attempting to resolve any native package.
+  const { runInNewContext } = await import('node:vm');
+  const { throws } = await import('node:assert/strict');
+  const loader = readFileSync(require.resolve('llmserde'), 'utf8');
+  throws(() => runInNewContext(loader, { process: { platform: 'win32', arch: 'x64' } }),
+    /no Windows x64 npm binary/);
+}
 const llmserde = require('llmserde');
 if (llmserde.parseLlmJson('{"ok":true}').ok !== true) throw new Error('parse failed');
 if (typeof llmserde.sanitize('{"a":1}') !== 'string') throw new Error('sanitize failed');

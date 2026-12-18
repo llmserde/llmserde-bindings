@@ -1,0 +1,9 @@
+{
+  "llmserde-darwin-arm64": "sha512-Usg6xN4/cU2DFJsAErkDpzz1eGkRaTPbYxx91pbpNM9DYyhD6qKEKMhJiADA/q5eHm2lpIdzJi6UeI+1LYGfVg==",
+  "llmserde-darwin-x64": "sha512-BJLaspmexNV+biibRF+6xQcDCRbtoE9SuWqYH6c4e0WIpDgZuG71y1kSH7ChPeK8X/USdoPFd8p6soHaE9320g==",
+  "llmserde-linux-arm64-gnu": "sha512-PCN36nHRb1MU3SU8ZV4mD1BU2YCcP0CTMW3sWUeNpPPEblwRnD/qPMDPX7XiwPEV3bZLpgi0IAiXMqg2OcdcWA==",
+  "llmserde-linux-arm64-musl": "sha512-Da6iY4VQMWYFFy4wmUa3otvD0lxBuLfOdSOrbBhCuQw9JqGyCHvFBwG+4JN1R8+WAucsBd4dhWGlxCA6dOSRrA==",
+  "llmserde-linux-x64-gnu": "sha512-KdK1aRuWkYCYznisYVOpVgj7N2Wlfdjh4ICQXmNwh+NBeCWaAlAoIshi3zJwHNFFp2H+QO7banaPysH8SFFI1w==",
+  "llmserde-linux-x64-musl": "sha512-B2Tz9ZmdhkVPekpTW7mDMEZlEXtkFRra2FMAho9j47FKV8JQXilUo3KnoQSf8yzHbXoPEm8Nc5bUFnB7DiCmJA==",
+  "llmserde-win32-arm64-msvc": "sha512-d+gClDbFMKDSXM3nvHIcguTY/79PbA5fiCAVJLvPkS3b8S9aHkqp1VXUlUtwmxsZe0NawttobPLjx6yd0XWy5A=="
+}

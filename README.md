@@ -9,6 +9,10 @@ requires no account, endpoint, llmserde service or proprietary application.
 for PyPI and npm availability on your platform or
 [build the wheel or native addon from source](#build-and-verify).
 
+The npm root for 0.1.0 uses the seven published native packages. Windows
+x64 requires a source build for Node.js. The Python Windows x64 wheel is
+available on [PyPI](https://pypi.org/project/llmserde/0.1.0/).
+
 ## Python
 
 After installing a verified wheel (`python -m pip install /path/to/llmserde.whl`):

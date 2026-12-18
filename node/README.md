@@ -5,6 +5,11 @@ Check the [release record](https://llmserde.org/launch.html) for npm availabilit
 of version 0.1.0 on your platform. If available, install it with
 `npm install --save-exact llmserde@0.1.0` or
 [build the native addon from source](https://github.com/llmserde/llmserde-bindings#build-and-verify).
+The npm release targets Linux x64 and arm64 with glibc or musl, macOS x64 and
+arm64, and Windows ARM64. Keep optional dependencies enabled.
+**Windows x64 requires a source build** for this version, including when using
+an x64 Node.js executable on Windows ARM64.
+
 Only Node.js is in the tested runtime scope; Bun, Deno and browser execution are
 not certified by the Node addon build.
 

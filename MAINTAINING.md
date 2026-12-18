@@ -115,3 +115,22 @@ The lesson worth carrying forward: a test suite can report green while its
 fixtures were written to agree with the implementation rather than with
 vendor documentation or a captured response. Review new fixtures against the
 latter, not the code.
+
+## npm 0.1.0
+
+The first main package uses the separate tag `npm-root-0.1.0`. The seven
+native packages come from `v0.1.0` and their npm integrity values are pinned
+in `release/npm-platforms-0.1.0.json`. The original eight-target build remains
+available for local development. Windows x64 support on npm requires a later
+release with a verified native package and a new main package version.
+
+The npm-only workflow checks the tagged commit's CI, verifies the seven
+downloads and license files, and packs the main package without Windows x64.
+Fresh installations on Linux, macOS and Windows ARM64 fetch their own native
+packages from npm. Signing runs only after those checks pass. Publication
+uses the resulting tarball and its Sigstore bundle. Do not republish a
+native package or use the original eight-target main archive.
+
+To exercise the packaging step locally from this checkout on Linux with
+Python 3.12 and Node 24, run `python3 scripts/pack-npm-root.py`. Use a clean
+`dist/` directory and the release contract from the pinned core commit.

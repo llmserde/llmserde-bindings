@@ -1,0 +1,95 @@
+name: Prepare npm root 0.1.0
+
+on:
+  push:
+    tags: ['npm-root-0.1.0']
+
+permissions:
+  contents: read
+
+# The seven immutable native packages already exist on npm. This tag builds
+# and signs just the first main package. No job has npm publish credentials.
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Require successful branch CI for this commit
+        run: python3 scripts/release-guards.py ci
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: llmserde/llmserde
+          ref: 46c2d8de99c0f3764519215c37d1ddd41b83ac1a # 0.1.0 contract
+          path: contract-source
+          persist-credentials: false
+      - run: python3 scripts/pack-npm-root.py
+      - run: python3 scripts/bundle-acceptance.py contract-source dist/acceptance-reference
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-root-build
+          path: dist
+          if-no-files-found: error
+
+  smoke:
+    needs: pack
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { host: ubuntu-latest, arch: x64 }
+          - { host: macos-15, arch: arm64 }
+          - { host: windows-11-arm, arch: arm64 }
+    runs-on: ${{ matrix.host }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          architecture: ${{ matrix.arch }}
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-root-build
+          path: dist
+      - name: Install only the root and resolve the native package from npm
+        run: node scripts/smoke-node.mjs dist/acceptance-reference --auto-platform
+
+  sign:
+    needs: smoke
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-root-build
+          path: dist
+      - run: node scripts/npm-archives.mjs --sign-npm-root
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-root-signed
+          path: |
+            dist/llmserde-0.1.0.tgz
+            provenance/llmserde-0.1.0.tgz.sigstore
+          if-no-files-found: error
