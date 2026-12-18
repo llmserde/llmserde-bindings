@@ -55,6 +55,21 @@ if not args.installed:
 import llmserde
 from importlib.metadata import distribution
 installed = distribution('llmserde')
+
+# Exercise the value-only API on the same fixtures before and after upload.
+assert llmserde.parse('{"ok": true}') == {'ok': True}
+assert llmserde.parse('42') == 42
+assert isinstance(llmserde.sanitize('{"a":1}'), str)
+safe = llmserde.parse('{"big": 9007199254740991}')['big']
+assert type(safe) is int and safe == 2**53 - 1
+for unsafe in (2**53, 2**64 - 1):
+    try:
+        llmserde.parse(json.dumps({'big': unsafe}))
+    except llmserde.LlmSerdeError as error:
+        assert 'unsafe_integer' in str(error), error
+    else:
+        raise AssertionError(f'accepted unsafe integer {unsafe}')
+
 notice_indices = [p for p in installed.files if str(p).replace('\\', '/').endswith('THIRD_PARTY_NOTICES/index.json')]
 assert len(notice_indices) == 1, 'wheel must contain its notice inventory'
 notice_root = Path(installed.locate_file(notice_indices[0])).parent
@@ -79,4 +94,4 @@ assert result['report']['outcome']['was_repaired']
 assert result['report']['checks']['application_type'] == 'failed'
 assert llmserde.parse_with_report('null', decoder=lambda value: None)['value'] is None
 assert llmserde.parse_with_report('42', decoder=lambda value: {'default': value})['report']['preservation']['status'] == 'unknown'
-print(json.dumps({'platform': platform.platform(), 'machine': platform.machine(), 'python': platform.python_version(), 'module': llmserde.__file__, 'contract': identity, 'complete_envelopes': len(cases), 'runtime_decoder_checks': 3, 'notice_files': len(notices['files'])}))
+print(json.dumps({'version': installed.version, 'platform': platform.platform(), 'machine': platform.machine(), 'python': platform.python_version(), 'module': llmserde.__file__, 'contract': identity, 'complete_envelopes': len(cases), 'runtime_decoder_checks': 3, 'notice_files': len(notices['files'])}))

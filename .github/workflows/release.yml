@@ -503,7 +503,7 @@ jobs:
           "
 
   smoke-test-python:
-    name: install smoke test (python, ${{ matrix.os }})
+    name: install smoke test (python ${{ matrix.python-version }}, ${{ matrix.os }})
     needs: [prepare, publish-python]
     runs-on: ${{ matrix.os }}
     strategy:
@@ -515,21 +515,17 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
-      # 3.10 and 3.13 both install, which is the abi3-py310 promise: one wheel
-      # per platform serving every version from 3.10 up.
-      - name: Install and use the published wheel
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: acceptance-reference
+          path: acceptance-reference
+      - name: Fetch the published wheel from PyPI
         env:
           RELEASE_VERSION: ${{ needs.prepare.outputs.python_version }}
         shell: bash
         run: |
-          set -euo pipefail
-          python -m pip install --upgrade pip
-          python -m pip install "llmserde==${RELEASE_VERSION}"
-          python -c "
-          import llmserde
-          assert llmserde.parse('{\"ok\": true}') == {'ok': True}
-          assert llmserde.parse('42') == 42
-          assert llmserde.parse('{\"big\": 18446744073709551615}')['big'] == 18446744073709551615
-          assert isinstance(llmserde.sanitize('{\"a\":1}'), str)
-          import sys; print('python smoke test passed on', sys.platform, sys.version_info[:2])
-          "
+          python -I -m pip --isolated --disable-pip-version-check download --no-cache-dir \
+            --index-url https://pypi.org/simple --only-binary=:all: --no-deps \
+            --dest dist "llmserde==${RELEASE_VERSION}"
+      - name: Repeat the artifact checks in a fresh virtual environment
+        run: python acceptance-reference/smoke-python.py

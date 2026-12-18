@@ -1,0 +1,40 @@
+name: Verify PyPI 0.1.0
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: PyPI 0.1.0 on ${{ matrix.os }} with Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-15]
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: llmserde/llmserde
+          ref: 46c2d8de99c0f3764519215c37d1ddd41b83ac1a # 0.1.0 contract
+          path: contract-source
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: ${{ matrix.os == 'macos-15' && 'arm64' || 'x64' }}
+      - name: Bundle the 0.1.0 acceptance cases
+        run: python scripts/bundle-acceptance.py contract-source acceptance-reference
+      - name: Download the hash-locked wheel from PyPI
+        run: >-
+          python -I -m pip --isolated --disable-pip-version-check download --no-cache-dir
+          --index-url https://pypi.org/simple --only-binary=:all: --no-deps
+          --require-hashes -r release/pypi-0.1.0.txt --dest dist
+      - name: Install in a fresh environment and check values, envelopes and licenses
+        run: python acceptance-reference/smoke-python.py
