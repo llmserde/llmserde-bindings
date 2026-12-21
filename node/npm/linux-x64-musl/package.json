@@ -11,7 +11,7 @@
   "files": [
     "llmserde.linux-x64-musl.node"
   ],
-  "description": "Rust-powered LLM JSON parsing with explicit acceptance evidence",
+  "description": "LLMSerde parses untrusted LLM output into typed objects with an audit report.",
   "keywords": [
     "llm",
     "json",
@@ -20,7 +20,8 @@
     "repair",
     "sanitize"
   ],
-  "homepage": "https://github.com/llmserde/llmserde-bindings#readme",
+  "homepage": "https://llmserde.org",
+  "documentation": "https://llmserde.org/getting-started.html#typescript-infer-from-runtime-validation",
   "license": "MIT OR Apache-2.0",
   "repository": {
     "type": "git",

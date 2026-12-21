@@ -5,7 +5,7 @@ build-backend = "maturin"
 [project]
 name = "llmserde"
 version = "0.1.0"
-description = "Parse LLM JSON with explicit acceptance evidence and optional runtime decoding"
+description = "LLMSerde parses untrusted LLM output into typed objects with an audit report."
 license = { text = "MIT OR Apache-2.0" }
 readme = "README.md"
 requires-python = ">=3.10"
@@ -20,7 +20,8 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/llmserde/llmserde-bindings"
+Homepage = "https://llmserde.org"
+Documentation = "https://llmserde.org/getting-started.html#python-compose-a-runtime-decoder"
 Repository = "https://github.com/llmserde/llmserde-bindings"
 "Bug Tracker" = "https://github.com/llmserde/llmserde-bindings/issues"
 

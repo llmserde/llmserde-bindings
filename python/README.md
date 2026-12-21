@@ -1,11 +1,17 @@
-# llmserde for Python
+# LLMSerde for Python
 
-Native local parsing with an inspectable `acceptance-report/0.1` envelope.
-Check the [release record](https://llmserde.org/launch.html) for PyPI availability
-of version 0.1.0 on your platform. If available, install it with
-`python -m pip install llmserde==0.1.0` or
-[build and verify a wheel from source](https://github.com/llmserde/llmserde-bindings#build-and-verify).
-No model endpoint is needed to parse text.
+LLMSerde parses untrusted LLM output into typed objects with an audit report.
+
+Use your existing model SDK and pass its output to the local parser. The
+decoder checks the application type. The `acceptance-report/0.1` report
+records which checks ran. These bindings do not send HTTP requests to providers.
+
+Use Python 3.10 or later in a virtual environment.
+[PyPI](https://pypi.org/project/llmserde/0.1.0/) · [Python quickstart](https://llmserde.org/getting-started.html#python-compose-a-runtime-decoder)
+
+```sh
+python -m pip install llmserde==0.1.0
+```
 
 ```python
 import llmserde
@@ -16,11 +22,13 @@ def count(value):
     return value['count']
 
 result = llmserde.parse_with_report('prefix {"count":2,}', decoder=count)
-assert result['status'] == 'accepted'
-assert result['value'] == 2
-assert result['report']['preservation']['status'] == 'unknown'
-assert llmserde.parse_with_report('{"count":"two"}', decoder=count)['status'] == 'rejected'
+assert result['status'] == 'accepted' and result['value'] == 2
+print(result['report']['checks'])
 ```
+
+The example accepts an integer and rejects a string. Try
+`llmserde.parse_with_report('{"count":"two"}', decoder=count)` and inspect
+the returned `status`.
 
 `parse_with_report` accepts independent `repair_truncation` and `salvage_nested`
 options, plus `candidate_selection` (`reject_ambiguous`, `first`, `last`).
@@ -61,7 +69,7 @@ or `None`. It never repairs anything and is evidence for display or flow control
 or raises `LlmSerdeError`. Its schema root is a Python dictionary. This separate
 API does not add a schema check to `parse_with_report` and does not establish
 application rules or model completion. Consult the shipped
-[type declarations](llmserde.pyi) for signatures.
+[type declarations](https://github.com/llmserde/llmserde-bindings/blob/main/python/llmserde.pyi) for signatures.
 
 Build with `maturin build --release --locked`; install the resulting wheel into a
 fresh virtual environment. The abi3 wheel targets Python 3.10 and later. The

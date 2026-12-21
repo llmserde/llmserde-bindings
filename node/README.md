@@ -1,14 +1,36 @@
-# llmserde for Node.js and TypeScript
+# LLMSerde for Node.js and TypeScript
 
-Native local parsing with an inspectable `acceptance-report/0.1` envelope.
-Check the [release record](https://llmserde.org/launch.html) for npm availability
-of version 0.1.0 on your platform. If available, install it with
-`npm install --save-exact llmserde@0.1.0` or
-[build the native addon from source](https://github.com/llmserde/llmserde-bindings#build-and-verify).
-The npm release targets Linux x64 and arm64 with glibc or musl, macOS x64 and
-arm64, and Windows ARM64. Keep optional dependencies enabled.
-**Windows x64 requires a source build** for this version, including when using
-an x64 Node.js executable on Windows ARM64.
+LLMSerde parses untrusted LLM output into typed objects with an audit report.
+
+Use your existing model SDK and pass its output to the local parser. The
+decoder checks the application type. The `acceptance-report/0.1` report
+records which checks ran. These bindings do not send HTTP requests to providers.
+
+Keep optional dependencies enabled so npm can select the native binary.
+[npm](https://www.npmjs.com/package/llmserde) · [TypeScript quickstart](https://llmserde.org/getting-started.html#typescript-infer-from-runtime-validation)
+
+```sh
+npm install --save-exact llmserde@0.1.0
+```
+
+Save this as `example.cjs` and run `node example.cjs`.
+
+```javascript
+const { parseWithReport } = require('llmserde/report');
+function count(value) {
+  if (!Number.isInteger(value?.count)) throw new Error('expected integer count');
+  return value.count;
+}
+const result = parseWithReport('prefix {"count":2,}', count);
+if (result.status !== 'accepted') throw new Error(result.error.code);
+console.log(result.value, result.report.checks);
+```
+
+The npm release supports Linux x64 and arm64 with glibc or musl, macOS x64 and
+arm64, and Windows ARM64. For an x64 Node.js executable on Windows,
+[build from source](https://github.com/llmserde/llmserde-bindings#build-and-verify).
+
+## TypeScript
 
 Only Node.js is in the tested runtime scope; Bun, Deno and browser execution are
 not certified by the Node addon build.
@@ -64,8 +86,8 @@ or `null`. It never repairs anything and is evidence for display or flow control
 The root entry point's `parseLlmJson` returns a value without the report.
 `sanitize` returns JSON text. `validate(raw, schemaJsonString)` returns JSON text
 following a separate local schema check; it does not add schema evidence to the
-report API or establish application rules. See [signatures](index.d.ts) and
-[report types](report.d.ts). These synchronous functions occupy the calling
+report API or establish application rules. See [signatures](https://github.com/llmserde/llmserde-bindings/blob/main/node/index.d.ts) and
+[report types](https://github.com/llmserde/llmserde-bindings/blob/main/node/report.d.ts). These synchronous functions occupy the calling
 thread; use a worker when that matters for large inputs. No universal speed or
 zero-copy guarantee is made.
 

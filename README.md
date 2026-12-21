@@ -1,31 +1,31 @@
-# llmserde for Python and Node.js
+# LLMSerde for Python and Node.js
 
-Parse LLM text locally and inspect what was accepted, normalized, recovered or
-rejected. These native bindings expose the core parsing subset, including
-`acceptance-report/0.1`. They do not call models or execute tools. Offline parsing
-requires no account, endpoint, llmserde service or proprietary application.
+LLMSerde parses untrusted LLM output into typed objects with an audit report.
 
-**Version 0.1.0.** Check the [release record](https://llmserde.org/launch.html)
-for PyPI and npm availability on your platform or
-[build the wheel or native addon from source](#build-and-verify).
-
-The npm root for 0.1.0 uses the seven published native packages. Windows
-x64 requires a source build for Node.js. The Python Windows x64 wheel is
-available on [PyPI](https://pypi.org/project/llmserde/0.1.0/).
+Use your existing model SDK and pass its output to the local parser. The
+decoder checks the application type. The `acceptance-report/0.1` report
+records which checks ran. These bindings do not send HTTP requests to providers.
 
 ## Python
 
-After installing a verified wheel (`python -m pip install /path/to/llmserde.whl`):
+Use Python 3.10 or later in a virtual environment.
+[PyPI](https://pypi.org/project/llmserde/0.1.0/) · [Python quickstart](https://llmserde.org/getting-started.html#python-compose-a-runtime-decoder)
+
+```sh
+python -m pip install llmserde==0.1.0
+```
 
 ```python
 import llmserde
 
-result = llmserde.parse_with_report('prefix {"count":2,}')
-assert result['status'] == 'accepted'
-assert result['value'] == {'count': 2}
-assert result['report']['preservation']['status'] == 'unknown'
-print(result['report'])
-assert llmserde.parse_with_report('{"count":')['status'] == 'rejected'
+def count(value):
+    if not isinstance(value, dict) or type(value.get('count')) is not int:
+        raise ValueError('expected integer count')
+    return value['count']
+
+result = llmserde.parse_with_report('prefix {"count":2,}', decoder=count)
+assert result['status'] == 'accepted' and result['value'] == 2
+print(result['report']['checks'])
 ```
 
 Supply `decoder=` for application type checks. A decoder's internal coercions,
@@ -35,17 +35,29 @@ upstream disposition in `error.upstream_disposition`.
 
 ## Node.js / TypeScript
 
-Install the verified root tarball and matching native platform tarball together.
-The root package alone does not prove a platform binary is available.
+Keep optional dependencies enabled so npm can select the native binary.
+[npm](https://www.npmjs.com/package/llmserde) · [TypeScript quickstart](https://llmserde.org/getting-started.html#typescript-infer-from-runtime-validation)
+
+```sh
+npm install --save-exact llmserde@0.1.0
+```
+
+Save this as `example.cjs` and run `node example.cjs`.
 
 ```javascript
 const { parseWithReport } = require('llmserde/report');
-const result = parseWithReport('prefix {"count":2,}', value => {
-  if (!Number.isInteger(value.count)) throw new Error('count must be an integer');
-  return value;
-});
-if (result.status === 'accepted') console.log(result.value, result.report);
+function count(value) {
+  if (!Number.isInteger(value?.count)) throw new Error('expected integer count');
+  return value.count;
+}
+const result = parseWithReport('prefix {"count":2,}', count);
+if (result.status !== 'accepted') throw new Error(result.error.code);
+console.log(result.value, result.report.checks);
 ```
+
+The npm release supports Linux x64 and arm64 with glibc or musl, macOS x64 and
+arm64, and Windows ARM64. For an x64 Node.js executable on Windows,
+[build from source](https://github.com/llmserde/llmserde-bindings#build-and-verify).
 
 TypeScript inference follows the supplied runtime decoder. A type assertion does
 not validate a value. Returning `undefined` or a Promise is rejected; `null` is a

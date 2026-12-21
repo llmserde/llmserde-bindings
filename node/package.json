@@ -1,7 +1,7 @@
 {
   "name": "llmserde",
   "version": "0.1.0",
-  "description": "Rust-powered LLM JSON parsing with explicit acceptance evidence",
+  "description": "LLMSerde parses untrusted LLM output into typed objects with an audit report.",
   "main": "index.js",
   "types": "index.d.ts",
   "repository": {
@@ -9,7 +9,8 @@
     "url": "git+https://github.com/llmserde/llmserde-bindings.git",
     "directory": "node"
   },
-  "homepage": "https://github.com/llmserde/llmserde-bindings#readme",
+  "homepage": "https://llmserde.org",
+  "documentation": "https://llmserde.org/getting-started.html#typescript-infer-from-runtime-validation",
   "bugs": {
     "url": "https://github.com/llmserde/llmserde-bindings/issues"
   },
