@@ -70,7 +70,7 @@ jobs:
         run: |
           .venv/bin/python -m pip install -r ../recipes/requirements.txt
           .venv/bin/python ../recipes/pydantic_recipe.py
-      - name: Strict admission recipe (source integration)
+      - name: Python recipe tests
         working-directory: llmserde-bindings/python
         run: .venv/bin/python -m pytest -q ../recipes/tests
       - name: Verify parsing-only dependency boundary
@@ -192,15 +192,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # A workflow GitHub cannot parse is not a failing run -- it is declined,
-      # so every gate inside it silently stops existing. Loading the YAML is
-      # not enough to catch that: `${{ vars.SIBLING_REF || \'main\' }}` is a
-      # well-formed YAML document and a malformed GitHub expression, and it
-      # disabled CI across five of these repositories with nothing reporting
-      # it. actionlint checks the expression grammar and the `run:` scripts.
-      #
-      # `workflow-lint.yml` runs the same script from a separate file, so
-      # breaking either one leaves the other watching.
+      # workflow-lint.yml independently checks this file for syntax errors.
       - run: .github/lint-workflows.sh
       - name: Dependency guard negative controls
         run: python3 scripts/test_dependency_boundary.py

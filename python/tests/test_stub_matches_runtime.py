@@ -1,15 +1,4 @@
-"""The type stub must describe the extension that ships beside it.
-
-`llmserde.pyi` typed `validate`'s schema parameter as `str` while the PyO3
-boundary takes a `dict`, so a type checker rejected the only call that works
-and approved one that raises `TypeError`. A stub is a promise the runtime has
-no way to keep on its own; this is what checks it.
-
-Run after building the extension:
-
-    maturin develop
-    pytest tests/
-"""
+"""Call the extension with the parameter types declared by its Python stub."""
 
 from __future__ import annotations
 

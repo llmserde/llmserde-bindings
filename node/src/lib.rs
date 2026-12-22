@@ -58,12 +58,7 @@ fn to_napi_err(err: SanitizeError) -> napi::Error {
     napi::Error::new(napi::Status::GenericFailure, err.to_string())
 }
 
-/// Sanitize `raw` into a canonical JSON string.
-///
-/// Delegates to the core pipeline rather than reimplementing extraction,
-/// repair and normalization. The previous local copy bypassed the core's
-/// raw-input and candidate size limits whenever repair was requested, and kept
-/// the entire normalized payload in the error instead of the capped snapshot.
+// Map JS options onto the core defaults so all entry points share limits.
 fn config_for(options: Option<ParseOptions>) -> Result<ParseConfig> {
     let mut config = ParseConfig::new();
     if let Some(o) = options {

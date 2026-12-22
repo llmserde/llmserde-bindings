@@ -1,20 +1,6 @@
 #!/usr/bin/env bash
-# Lint every GitHub Actions workflow in this repository.
-#
-# GitHub *declines* a workflow it cannot parse rather than failing it, so a
-# malformed expression removes every gate inside that file and reports nothing
-# where anyone is looking. Loading the YAML is not enough to catch it:
-#
-#     ref: ${{ vars.SIBLING_REF || \'main\' }}
-#
-# is a well-formed YAML document and a malformed GitHub expression, and it
-# disabled CI across five of these repositories undetected. actionlint checks
-# the expression grammar, action inputs and outputs, and — via shellcheck —
-# the `run:` scripts.
-#
-# Run this before pushing any workflow change. CI runs it from two separate
-# files (`ci.yml` and `workflow-lint.yml`) so that breaking either one leaves
-# the other still watching.
+# Check expressions and shell scripts before pushing. An invalid workflow
+# cannot run its own lint job, so workflow-lint.yml also runs this check.
 set -euo pipefail
 
 ACTIONLINT_VERSION=1.7.7

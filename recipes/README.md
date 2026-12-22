@@ -1,16 +1,34 @@
-# Keep your SDK; validate the parsing result
+# Test a model reply in your application
 
-These executable recipes are owned by the bindings repository. They use the
-existing callback APIs and require separately installed **Pydantic 2.13.5** or
-**Zod 4.5.4**. Neither dependency is added to the llmserde wheel/npm runtime, and
-neither recipe calls a model. The conformance SDK bridge is a different experiment.
+## Try the document tagger
+
+The [homepage](https://llmserde.org/#try) shows two replies that produce
+the same tags. Removing one comma changes the syntax check. The
+[Python test](tests/test_tags.py) checks both results, then tries a duplicate
+key, two competing objects and valid JSON with the wrong field type.
+
+In a Python virtual environment, run these commands from the repository root.
+
+```sh
+python -m pip install llmserde==0.1.0
+python recipes/tests/test_tags.py
+```
+
+All four tests run locally. Replace the synthetic replies with examples from
+your own application and adjust the decoder to match your type. Keep private
+replies out of public issues and commits.
+
+## Pydantic and Zod
+
+These examples use the callback APIs and require separately installed **Pydantic 2.13.5** or
+**Zod 4.5.4**. Install these dependencies only for the corresponding example. Both run locally.
 
 Create a fresh Python environment, install the identified llmserde wheel plus
 `--require-hashes -r recipes/requirements.txt`, and run `pydantic_recipe.py` with that environment's Python.
 For Node, create an empty consumer, install the identified root and matching
 platform tarballs plus `zod@4.5.4`, copy `zod_recipe.cjs` into that consumer and run
 it with Node. Initial dependency acquisition can use the network; execution is
-offline. These are local-artifact instructions, not a registry-publication claim.
+offline. These commands use the locally built packages.
 
 Both recipes exercise acceptance, invalid types, missing fields, unknown fields,
 ambiguity and an application refusing recovery. Every field is required, coercion
@@ -44,10 +62,6 @@ The Python requirements include resolved wheel hashes for CPython 3.12/Linux x64
 other environments need separately reviewed hashes. The Node recipe includes an
 npm lock for Zod; neither lock includes the native llmserde artifact, whose hash
 and source are recorded separately.
-
-Native artifact identity — hash and source — is recorded separately from
-recipe source and validator versions when `pydantic_recipe.py` and
-`zod_recipe.cjs` are run against an installed wheel and platform tarball.
 
 ## Strict whole-input admission
 

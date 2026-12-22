@@ -3,15 +3,7 @@ use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList};
 
-// ---------------------------------------------------------------------------
-// Custom exception
-// ---------------------------------------------------------------------------
-
 pyo3::create_exception!(llmserde, LlmSerdeError, PyValueError);
-
-// ---------------------------------------------------------------------------
-// Internal helpers
-// ---------------------------------------------------------------------------
 
 fn sanitize_error_to_py(err: SanitizeError) -> PyErr {
     LlmSerdeError::new_err(err.to_string())
@@ -70,10 +62,6 @@ fn json_to_py(py: Python<'_>, value: serde_json::Value) -> PyResult<Bound<'_, Py
         }
     }
 }
-
-// ---------------------------------------------------------------------------
-// Public API
-// ---------------------------------------------------------------------------
 
 /// Extract and repair JSON from raw LLM output, returning a clean JSON string.
 ///
@@ -321,10 +309,6 @@ fn find_incomplete_reason(raw: &str) -> Option<String> {
         other => other.to_string(),
     })
 }
-
-// ---------------------------------------------------------------------------
-// Module registration
-// ---------------------------------------------------------------------------
 
 #[pymodule]
 fn llmserde(py: Python<'_>, m: &Bound<'_, PyModule>) -> PyResult<()> {

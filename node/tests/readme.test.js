@@ -1,21 +1,14 @@
-/**
- * The README's own examples, executed.
- *
- * The quick-start told first-time users to `JSON.parse` the result of
- * `parseLlmJson`, which returns a native value -- so the very first snippet a
- * new user copies threw `"[object Object]" is not valid JSON`. Prose about an
- * API is not a test of it; these are.
- */
-
 'use strict'
 
+const { execFileSync } = require('node:child_process')
 const fs = require('node:fs')
+const { tmpdir } = require('node:os')
 const path = require('node:path')
 const llmserde = require('../index.js')
 
 const README = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8')
 
-describe('README quick-start', () => {
+describe('Value-only helpers', () => {
   const messyOutput = `Sure! Here is your config:
 \`\`\`json
 {
@@ -42,11 +35,10 @@ Enjoy!
     expect(typeof data).toBe('object')
     expect(data.server).toBe('localhost')
     expect(data.features).toEqual(['logging', 'auth'])
-    // The mistake the README used to teach.
     expect(() => JSON.parse(data)).toThrow()
   })
 
-  test('the truncation-repair snippet produces the documented output', () => {
+  test('explicit truncation repair closes a nested list', () => {
     const truncatedStream = '{"key": "value", "list": [1, 2, 3'
     const data = llmserde.parseLlmJson(truncatedStream, { repairTruncation: true })
     expect(data).toEqual({ key: 'value', list: [1, 2, 3] })
@@ -66,9 +58,7 @@ Enjoy!
 
 describe('README claims', () => {
   test('does not tell anyone to JSON.parse a parseLlmJson result', () => {
-    // Per code fence: bind the names assigned from `parseLlmJson`, then look
-    // for any of them being handed to `JSON.parse`. Matching a fixed variable
-    // name would only catch the one spelling that was wrong last time.
+    // Match the variable name used in each example.
     const offenders = []
     for (const fence of README.match(/```[\s\S]*?```/g) ?? []) {
       const bound = [...fence.matchAll(/(?:const|let|var)\s+(\w+)\s*=\s*(?:await\s+)?parseLlmJson\s*\(/g)]
@@ -82,14 +72,29 @@ describe('README claims', () => {
     expect(offenders).toEqual([])
   })
 
-  test('every exported name the README documents exists', () => {
-    const imports = [...README.matchAll(/import \{([^}]+)\} from 'llmserde\/report'/g)]
-    expect(imports.length).toBeGreaterThan(0)
-    const report = require('../report.js')
-    for (const match of imports) {
-      for (const name of match[1].split(',').map(name => name.trim())) {
-        expect(typeof report[name]).toBe('function')
+  test('CommonJS and native TypeScript examples resolve the public package', () => {
+    const work = fs.mkdtempSync(path.join(tmpdir(), 'llmserde-readme-'))
+    try {
+      // Resolve package subpaths as a consumer would. Jest can resolve paths
+      // that Node's ESM loader rejects, including missing .js extensions.
+      const root = path.resolve(__dirname, '..')
+      fs.mkdirSync(path.join(work, 'node_modules'))
+      fs.symlinkSync(root, path.join(work, 'node_modules/llmserde'), 'junction')
+      const run = (...args) => execFileSync(process.execPath, args, { cwd: work, encoding: 'utf8' })
+      for (const [language, file] of [['javascript', 'example.cjs'], ['typescript', 'example.mts']]) {
+        const snippet = README.match(new RegExp('^```' + language + '\\r?\\n([^]*?)^```', 'm'))
+        expect(snippet).not.toBeNull()
+        fs.writeFileSync(path.join(work, file), snippet[1])
+        if (file.endsWith('.mts')) {
+          const tsc = require.resolve('typescript/bin/tsc', { paths: [path.join(root, '.build-tools'), root] })
+          run(tsc, '--noEmit', '--strict', '--module', 'nodenext', '--target', 'ES2022', file)
+        }
+        const output = run(file)
+        expect(output).toMatch(/^2 /)
+        expect(output).toContain("application_type: 'passed'")
       }
+    } finally {
+      fs.rmSync(work, { recursive: true, force: true })
     }
-  })
+  }, 30000)
 })

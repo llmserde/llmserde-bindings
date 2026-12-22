@@ -2,9 +2,9 @@
 
 LLMSerde parses untrusted LLM output into typed objects with an audit report.
 
-Use your existing model SDK and pass its output to the local parser. The
-decoder checks the application type. The `acceptance-report/0.1` report
-records which checks ran. These bindings do not send HTTP requests to providers.
+Pass your SDK’s original reply text to the local parser. You get a value
+or a rejection, plus a report showing which checks ran. Supply a decoder
+to check the type your application expects. [Try a reply in the browser](https://llmserde.org/#try).
 
 Use Python 3.10 or later in a virtual environment.
 [PyPI](https://pypi.org/project/llmserde/0.1.0/) · [Python quickstart](https://llmserde.org/getting-started.html#python-compose-a-runtime-decoder)
@@ -26,28 +26,28 @@ assert result['status'] == 'accepted' and result['value'] == 2
 print(result['report']['checks'])
 ```
 
-The example accepts an integer and rejects a string. Try
-`llmserde.parse_with_report('{"count":"two"}', decoder=count)` and inspect
-the returned `status`.
+Change the input to `{"count":"two"}` to see `application_type_rejected`.
+The parser accepted the JSON and the decoder rejected the string.
+Inspect `result["report"]["checks"]["application_type"]` for the decoder
+outcome and `result["error"]["upstream_disposition"]` for the parser’s decision.
+
+## Runtime decoders
+
+The [Pydantic recipe](https://github.com/llmserde/llmserde-bindings/blob/main/recipes/pydantic_recipe.py)
+shows how to reuse a validator. To turn the homepage example into a regression
+test, see [the document tagger](https://github.com/llmserde/llmserde-bindings/blob/main/recipes/tests/test_tags.py).
+
+A synchronous decoder may return a custom object. If it returns a generator,
+the callback can pass without running the generator body. Validate before
+returning lazy values. Awaitables and async generators are refused. Interrupts
+propagate. Caller code owns schema checks, business rules and permission to act.
+
+## Options and values
 
 `parse_with_report` accepts independent `repair_truncation` and `salvage_nested`
 options, plus `candidate_selection` (`reject_ambiguous`, `first`, `last`).
-Recovery is off by default. Selection happens before decoding. A rejected
-application decoder retains the parser's previous disposition in
-`error.upstream_disposition`; its internal effects remain unknown. Async
-results are refused. Interrupts are not swallowed. Python `None` represents JSON
-null; absent object fields remain absent.
-
-The reference flow for a typed model-output boundary is the Rust MCP host
-recipe in `llmserde-client`
-([`recipes/mcp-host`](https://github.com/llmserde/llmserde-client/tree/main/recipes/mcp-host)):
-it parses a model's proposed tool arguments, validates the accepted value
-against the original schema, and only then builds a typed Rust value. This
-package composes parsing with a caller-supplied runtime decoder — Pydantic, or
-the `count` callback above — and records its outcome as
-`checks.application_type` inside the returned report. Original-schema
-validation and the application's final acceptance/dispatch decision remain
-separate. The Python package does not implement MCP.
+Recovery is off by default. Selection happens before decoding. Python `None`
+represents JSON null. Missing fields remain absent.
 
 The report profile rejects duplicate keys and integers beyond JavaScript's safe
 integer range for portability. The value-only `parse` API enforces the same
@@ -71,13 +71,7 @@ API does not add a schema check to `parse_with_report` and does not establish
 application rules or model completion. Consult the shipped
 [type declarations](https://github.com/llmserde/llmserde-bindings/blob/main/python/llmserde.pyi) for signatures.
 
-Build with `maturin build --release --locked`; install the resulting wheel into a
-fresh virtual environment. The abi3 wheel targets Python 3.10 and later. The
-release evidence must identify which operating systems, architectures and Python
-versions were actually installed and executed; a compiled wheel alone does not
-prove its target can run it.
-
-A synchronous decoder may return an arbitrary custom value, including an ordinary generator. llmserde does not execute a generator body: a passed application-type check records acceptance of the callback return value, not deferred validation or application rules. Awaitables and async generators are refused. Keep validation in the synchronous callback before returning a lazy value.
+For local builds and tests see the [contributor guide](https://github.com/llmserde/llmserde-bindings/blob/main/CONTRIBUTING.md#python).
 
 ## Confidential diagnostics
 

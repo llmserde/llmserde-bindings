@@ -19,16 +19,9 @@ jobs in the release environment. Configure registry identities and run all
 substantive CI gates before tagging. Running these checks locally does not
 substitute for the remote CI run.
 
-Rust release jobs verify, package and build the extracted crate with registry
-dependencies, then compare the package bytes again before publishing. Bindings
-instead install the assembled wheels and npm archives before publishing those
-same artifacts; host smoke tests do not exercise every cross-compiled target.
-The bindings repository must be public for the configured npm provenance path.
-
-The providers mirror uses a separate `CONFORMANCE_MIRROR_TOKEN`, restricted to
-contents write on `llmserde-conformance`. The sibling checkout token needs no
-write grant. Verify the first mirror archive, checksum, commit and tag after
-release. No registry or mirror publication is implied by this plan.
+The bindings workflows install assembled wheels and npm archives in fresh
+consumer directories. Host smoke tests cover only the architectures they run on.
+The repository must be public for the configured npm provenance workflow.
 
 ## Packaging rehearsal
 
@@ -73,22 +66,16 @@ The published package retains its exact-version native optional dependencies.
 Invoke the installed tools with `node scripts/node-tools.mjs napi ...` or
 `node scripts/node-tools.mjs jest --runInBand` from the repository root.
 
-## First npm publication
+## npm publication
 
-The tag workflow uses the GitHub runner's npm signer to produce one Sigstore
-bundle per tested tarball for 0.1.0. Download `npm-tarballs` into `dist/`
-and `npm-provenance` into `provenance/` from that same release run. Check the
-artifact digests, the source manifest and the signed identities. Never use
-rehearsal artifacts for an upload.
+The [0.1.0 npm root build](../MAINTAINING.md#npm-010) uses the seven published
+native packages. The original eight-target archive set includes Windows x64
+and does not match the published release. Keep the two sets separate.
 
-Run `node scripts/npm-archives.mjs --list` in the tagged checkout. For each
-listed path, use the owner's local npm login and the matching signature with
-`npm publish "$archive" --ignore-scripts --access public --provenance-file "provenance/$(basename "$archive").sigstore"`.
-Confirm the public digest after each platform package. Stop on any mismatch
-or partial publication. Publish the root last. Approve the protected npm
-verification job once all nine are available. It compares every public
-archive against the tested bytes before the clean-install matrix runs.
-Later versions publish directly in the protected job with npm provenance.
+For later versions, the [release workflow](../.github/workflows/release.yml)
+publishes the tested packages with npm provenance from the protected job.
+Check the artifact digests, source manifest and signed identities before
+approval. Never publish artifacts from a rehearsal.
 
 ## Python publication
 

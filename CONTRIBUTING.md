@@ -1,71 +1,80 @@
-# Contributing
+# Contributing to the bindings
 
-Thanks for considering a contribution.
+For a documentation fix, include the command or example you checked. For
+unexpected behavior, include your package version, runtime, operating system,
+a minimal synthetic input, the expected result and the actual status or
+error code. Keep private prompts and credentials out of issues. Follow
+[SECURITY.md](SECURITY.md) for suspected vulnerabilities.
 
-## The family layout
+The [Python](python/README.md) and [Node](node/README.md) examples use
+published packages. You can try them without compiling Rust or contacting
+a model provider.
 
-Each crate lives in its own repository under
-[llmserde](https://github.com/llmserde), and they depend on each other
-through sibling `path` dependencies. Clone them next to one another:
+## Native builds
 
-```bash
-mkdir llmserde-family && cd llmserde-family
-for repo in llmserde llmserde-providers llmserde-jsonschema \
-            llmserde-typed llmserde-client llmserde-cli llmserde-bindings; do
-  git clone "https://github.com/llmserde/$repo.git"
+Use Rust 1.88 or later and Git. The two bindings are separate Cargo projects.
+Start in a new directory and clone the repositories side by side. These
+commands select the three sibling commits CI uses. Python 3.11 or later is
+needed for the CI helpers.
+
+```sh
+git clone https://github.com/llmserde/llmserde-bindings.git
+cd llmserde-bindings
+for name in llmserde llmserde-providers llmserde-jsonschema; do
+  git clone "https://github.com/llmserde/$name.git" "../$name"
+  sha=$(python3 -c 'import json, sys; print(json.load(open("release/manifest.json"))["siblings"][sys.argv[1]]["sha"])' "$name")
+  git -C "../$name" checkout --detach "$sha"
 done
+python3 scripts/ci-siblings.py --check-siblings
 ```
 
-CI reproduces this layout by checking out the siblings alongside the repo under
-test. A change spanning crates needs a PR per repository; link them to each
-other in the descriptions.
+Cargo resolves the sibling manifests even though the bindings disable the
+core’s default features. Run the following commands from `llmserde-bindings`
+for the language you changed.
 
-## What CI enforces
+## Python
 
-Run these before opening a PR:
+The recipe lock targets CPython 3.12 on Linux x86_64. These commands use a POSIX shell.
 
-```bash
-cargo test --all-features
-cargo clippy --all-features --all-targets -- -D warnings
-cargo fmt --all --check
-cargo doc --no-deps --all-features
-cargo build --all-features            # on the crate's MSRV toolchain
+```sh
+python3 -m venv python/.venv
+. python/.venv/bin/activate
+python -m pip install maturin pytest
+python -m pip install --require-hashes -r recipes/requirements.txt
+(cd python && maturin develop --release --locked)
+python -m pytest -q python/tests recipes/tests
+python recipes/pydantic_recipe.py
+cargo clippy --locked --manifest-path python/Cargo.toml --all-targets -- -D warnings
 ```
 
-`llmserde` additionally must pass `cargo test --no-default-features --all-targets`.
+## Node.js
 
-## What we look for
+Use Node.js 24 and npm. The helper installs locked development tools in
+`node/.build-tools` without fetching an existing native llmserde binary.
 
-**Tests must be able to fail for the right reason.** An earlier audit found the
-suite green while real OpenAI, Gemini and Anthropic payloads were being rejected
-or silently stripped, because the fixtures encoded the implementation's
-assumptions instead of the vendors' contracts. Similarly, GBNF tests searched
-for substrings and so passed against a grammar that could not parse anything.
+```sh
+node scripts/node-tools.mjs install
+node scripts/node-tools.mjs napi build --platform --release
+git diff --exit-code -- node/index.js node/index.d.ts node/Cargo.lock node/package-lock.json
+node scripts/node-tools.mjs jest --runInBand
+node scripts/node-tools.mjs tsc --strict --noEmit --target es2020 --moduleResolution node tests/report-types.ts
+cargo clippy --locked --manifest-path node/Cargo.toml --all-targets -- -D warnings
+```
 
-Concretely:
+The helper runs TypeScript from the `node` directory. Jest runs the README
+examples through the real CommonJS and ES module loaders and checks TypeScript
+in strict NodeNext mode. If an intentional API change updates generated files,
+review and include the matching changes.
 
-- Vendor behaviour is proven with payloads copied from vendor documentation, in
-  the providers repository's `tests/vendor_wire_contract_tests.rs` and the
-  conformance corpus it feeds. Do not derive a fixture from what the code
-  currently produces.
-- Assert structural properties, not substring presence.
-- A performance fix needs a test that pins the complexity class, not the
-  wall-clock time.
+## Reviewing a change
 
-**Untrusted input.** Model output and provider responses are attacker-
-influenceable. New parsing paths need bounds, and anything reachable from a
-parse must not panic. See `SECURITY.md` for the threat model.
+- Add a failing case and a nearby passing case. Check the value or error and
+  the report fields that distinguish them. Keep recovery opt-in and observable.
+- Keep size limits, candidate selection and normalization in the parsing core.
+  Test language conversion and callback behavior in the binding.
+- Run `python3 scripts/check-dependency-boundary.py` for dependency changes.
+  The check covers the normal and build graphs on the host.
+- Link related pull requests when a fix spans repositories. See the
+  [release inputs](release/README.md) for how CI selects sibling versions.
 
-**Approximations are explicit.** Anything that guesses is opt-in, defaults to
-off, and is reported through the outcome type. Do not add silent recovery.
-
-## Commit messages
-
-Explain why the change is correct, not only what changed. If you are fixing a
-defect, state how it manifested — a reproduction in the message is worth more
-than a description.
-
-## Licence
-
-By contributing you agree that your contributions are dual-licensed under
-MIT OR Apache-2.0, matching the project.
+Contributions are dual-licensed under MIT OR Apache-2.0.

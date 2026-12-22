@@ -2,9 +2,9 @@
 
 LLMSerde parses untrusted LLM output into typed objects with an audit report.
 
-Use your existing model SDK and pass its output to the local parser. The
-decoder checks the application type. The `acceptance-report/0.1` report
-records which checks ran. These bindings do not send HTTP requests to providers.
+Pass your SDK’s original reply text to the local parser. You get a value
+or a rejection, plus a report showing which checks ran. Supply a decoder
+to check the type your application expects. [Try a reply in the browser](https://llmserde.org/#try).
 
 Keep optional dependencies enabled so npm can select the native binary.
 [npm](https://www.npmjs.com/package/llmserde) · [TypeScript quickstart](https://llmserde.org/getting-started.html#typescript-infer-from-runtime-validation)
@@ -32,11 +32,12 @@ arm64, and Windows ARM64. For an x64 Node.js executable on Windows,
 
 ## TypeScript
 
-Only Node.js is in the tested runtime scope; Bun, Deno and browser execution are
-not certified by the Node addon build.
+Save this as `example.mts` and run `node example.mts` with Node.js 24.
+The ES module loader requires the explicit `.js` extension. This native
+package targets Node.js. The browser demo uses a separate WebAssembly build.
 
 ```typescript
-import { parseWithReport } from 'llmserde/report'
+import { parseWithReport } from 'llmserde/report.js'
 function count(value: unknown): number {
   if (typeof value !== 'object' || value === null || !('count' in value)
       || typeof value.count !== 'number' || !Number.isInteger(value.count)) {
@@ -48,23 +49,34 @@ const result = parseWithReport('prefix {"count":2,}', count)
 if (result.status === 'accepted') console.log(result.value, result.report)
 ```
 
-The decoder supplies runtime type checking. Its defaults, coercions and discarded
-fields remain opaque, and preservation stays `unknown`. Decoder rejection keeps
-`error.upstream_disposition`; recovery evidence is not erased. Returning
-`undefined`, a Promise or an asynchronous iterable (including an async generator) is refused, while `null` is valid. An ordinary synchronous generator remains a caller-owned custom value; its body is not executed by this API. A passed application-type check records that the callback returned an allowed value, not that deferred code or application rules ran. Callers own custom result serialization.
+The decoder returns `2`. Change the input to `{"count":"two"}` to see a
+rejection with `error.code` set to `application_type_rejected`. Check
+`result.report.checks.application_type` for the callback outcome and
+`error.upstream_disposition` for the parser’s earlier decision.
 
-The reference flow for a typed model-output boundary is the Rust MCP host
-recipe in `llmserde-client`
-([`recipes/mcp-host`](https://github.com/llmserde/llmserde-client/tree/main/recipes/mcp-host)):
-it parses a model's proposed tool arguments, validates the accepted value
-against the original schema, and only then builds a typed Rust value. This
-package composes parsing with a caller-supplied runtime decoder — Zod, or the
-`count` function above — and records its outcome as `checks.application_type`
-inside the returned report. Original-schema validation and the application's
-final acceptance/dispatch decision remain separate. The Node package does not
-implement MCP.
+## Runtime decoders
 
-JSON keys, including `__proto__`, `constructor` and `prototype`, are defined as own writable/enumerable/configurable data properties at the native boundary. They never invoke inherited setters during conversion.
+Use the [Zod recipe](https://github.com/llmserde/llmserde-bindings/blob/main/recipes/zod_recipe.cjs)
+to validate an object with a schema you already own. The report records
+callback acceptance. Internal coercions, defaults and discarded fields stay
+opaque. Original-schema checks and permission to act remain separate.
+
+Return a synchronous value. `null` is valid. The wrapper rejects `undefined`,
+Promises and async iterables. A synchronous generator can pass without running
+its body, so perform validation before returning any lazy value. Your code
+handles serialization of custom results.
+
+Native Promises are refused even if a decoder shadows their `then` or `catch`
+properties. Rejections are observed without awaiting them when the Promise's
+constructor/species machinery permits handler registration. Hostile constructor
+or `Symbol.species` hooks can prevent that observation; this callback API does
+not sandbox caller code or guarantee process safety against such hooks.
+
+## Parsing options and values
+
+The native addon defines JSON keys as own writable, enumerable and configurable
+data properties. Even `__proto__`, `constructor` and `prototype` bypass inherited
+setters during conversion.
 
 Options `repairTruncation` and `salvageNested` are independent and default to false.
 `candidateSelection` defaults to `reject_ambiguous`; explicit `first` and `last`
@@ -83,30 +95,21 @@ recover the text; `raw.slice(start, end)` is wrong for non-ASCII input.
 or `null`. It never repairs anything and is evidence for display or flow control
 (e.g. deciding whether to keep waiting on a stream), not an acceptance signal.
 
+## Value-only helpers
+
 The root entry point's `parseLlmJson` returns a value without the report.
 `sanitize` returns JSON text. `validate(raw, schemaJsonString)` returns JSON text
 following a separate local schema check; it does not add schema evidence to the
 report API or establish application rules. See [signatures](https://github.com/llmserde/llmserde-bindings/blob/main/node/index.d.ts) and
 [report types](https://github.com/llmserde/llmserde-bindings/blob/main/node/report.d.ts). These synchronous functions occupy the calling
-thread; use a worker when that matters for large inputs. No universal speed or
-zero-copy guarantee is made.
+thread. Consider a worker when parsing large inputs.
 
-Build with `node ../scripts/node-tools.mjs install`, then
-`node ../scripts/node-tools.mjs napi build --platform --release`. For an artifact
-rehearsal, install the packed root and matching platform tarballs together in a
-fresh consumer. Only actual installation and execution establishes runtime
-support; cross-compiled platform packages are build evidence only.
-
-Native Promises are refused even if a decoder shadows their `then` or `catch`
-properties. Rejections are observed without awaiting them when the Promise's
-constructor/species machinery permits handler registration. Hostile constructor
-or `Symbol.species` hooks can prevent that observation; this callback API does
-not sandbox caller code or guarantee process safety against such hooks.
+For local builds and tests see the [contributor guide](https://github.com/llmserde/llmserde-bindings/blob/main/CONTRIBUTING.md#nodejs).
 
 ## Confidential diagnostics
 
 For confidential input, set `captureErrorInput: false` in the options to
 `parseLlmJson`, `sanitize`, `validate` or `parseWithReport`. For the
-`llmserde/report` wrapper, options follow the decoder argument. This omits core
+`llmserde/report.js` wrapper, options follow the decoder argument. This omits core
 parser snapshots and value-bearing validation diagnostics. Successful results
 contain the application value. Decoders control their own logging.

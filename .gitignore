@@ -24,16 +24,12 @@ Thumbs.db
 # Generated release evidence
 /release-resolved.json
 
-# Local Python helper bytecode
-/scripts/__pycache__/
+# Local tests and recipe dependencies
+__pycache__/
+.pytest_cache/
+/recipes/node_modules/
 
-# Local binding build and test environments
-/node/node_modules/
-/node/target/
-/python/target/
-/python/.venv/
-
-# Isolated, locked Node build-tool installation
+# Isolated Node build tools
 /node/.build-tools/
 
 # Locally assembled release archives

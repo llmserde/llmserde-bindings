@@ -7,12 +7,12 @@ Covers both bindings in this repository: `node/` (napi-rs) and `python/`
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## 0.1.0 — unreleased
+## 0.1.0
 
 ### Added
 
-- Node bindings on napi 3, with per-platform packages for eight targets and
-  an install smoke test that resolves the published package from npm.
+- Node bindings on napi 3. The [npm release](https://www.npmjs.com/package/llmserde/v/0.1.0)
+  ships seven native packages. Windows x64 requires a source build.
 - Python bindings on PyO3 with abi3 wheels for Python ≥ 3.10.
 - `parse_with_report` / `parseWithReport` — the `acceptance-report/0.1`
   envelope, with independent `repair_truncation`/`repairTruncation` and
@@ -31,27 +31,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The report profile rejects ambiguous candidates, duplicate keys, and
   integers outside the interoperable safe range before language conversion.
-- Native/platform package descriptions describe explicit acceptance evidence
-  rather than presenting repair as the primary contract.
-- Docs point the runtime-decoder sections in the root, Python and Node
-  READMEs at the Rust MCP host recipe in `llmserde-client`
-  (`recipes/mcp-host`) as the reference flow for a typed model-output
-  boundary. The bindings expose the parser, the acceptance report and the
-  completeness check; typed admission stays the consumer's own runtime
-  decoder. No MCP support is implemented or claimed here.
+- Runtime decoders own the application type check. The bindings expose
+  the parser and report independently of model SDKs.
 
 ### Fixed
 
-- **Node: the quick-start told you to `JSON.parse` a value that is already
-  parsed.** `parseLlmJson` returns a native JavaScript value — that is the
-  point of it, and `index.d.ts` said so — but the README's first snippet fed
-  the result to `JSON.parse`, which throws `"[object Object]" is not valid
-  JSON`. `tests/readme.test.js` now executes the README's examples and fails
-  on the pattern rather than on one variable name.
-- **Python: the type stub contradicted the extension.** `llmserde.pyi` typed
-  `validate`'s `schema` as `str`; the PyO3 boundary takes a `dict`.
-  `tests/test_stub_matches_runtime.py` now calls every stubbed function with
-  arguments of exactly the declared types.
+- Node `parseLlmJson` examples consume the native value directly. Only
+  `sanitize` and `validate` return JSON text.
+- The Python stub now accepts a dictionary for the `validate` schema,
+  matching the PyO3 extension.
 - **Node: three of the four Linux release targets could not build.**
   `aarch64-unknown-linux-gnu`, `x86_64-unknown-linux-musl` and
   `aarch64-unknown-linux-musl` now build with `cargo-zigbuild` via napi's

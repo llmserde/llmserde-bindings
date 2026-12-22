@@ -2,9 +2,9 @@
 
 LLMSerde parses untrusted LLM output into typed objects with an audit report.
 
-Use your existing model SDK and pass its output to the local parser. The
-decoder checks the application type. The `acceptance-report/0.1` report
-records which checks ran. These bindings do not send HTTP requests to providers.
+Pass your SDK’s original reply text to the local parser. You get a value
+or a rejection, plus a report showing which checks ran. Supply a decoder
+to check the type your application expects. [Try a reply in the browser](https://llmserde.org/#try).
 
 ## Python
 
@@ -28,10 +28,9 @@ assert result['status'] == 'accepted' and result['value'] == 2
 print(result['report']['checks'])
 ```
 
-Supply `decoder=` for application type checks. A decoder's internal coercions,
-defaults and field loss are opaque; successful conversion does not prove schema
-validation, application correctness or authority. Decoder rejection retains the
-upstream disposition in `error.upstream_disposition`.
+The integer passes. Changing the input to `{"count":"two"}` makes the decoder
+reject it with `application_type_rejected`. The report still shows that the
+JSON parsed. [Try the document tagger tests](recipes/tests/test_tags.py).
 
 ## Node.js / TypeScript
 
@@ -59,94 +58,52 @@ The npm release supports Linux x64 and arm64 with glibc or musl, macOS x64 and
 arm64, and Windows ARM64. For an x64 Node.js executable on Windows,
 [build from source](https://github.com/llmserde/llmserde-bindings#build-and-verify).
 
-TypeScript inference follows the supplied runtime decoder. A type assertion does
-not validate a value. Returning `undefined` or a Promise is rejected; `null` is a
-valid result. Custom decoder results must remain serializable if the caller needs
-to serialize the envelope.
+In a TypeScript ES module, use `import { parseWithReport } from 'llmserde/report.js'`.
+The decoder determines the inferred result type. See the [complete TypeScript example](node/README.md#typescript).
 
-## Contract and scope
+## Reading the result
 
-The report APIs reject ambiguous candidates by default. Explicit first/last
-selection follows source order before type validation. Truncation repair and
-nested salvage require separate options; recovered values retain their status.
-Duplicate keys and integers outside the interoperable safe range are rejected
-before language conversion, including by the value-only helpers. Unicode, null
-and container roots are covered by shared envelopes. Value-only helpers discard
-acceptance evidence; use the report path for portable
-acceptance decisions. Unknown preservation never means verified absence of loss.
+Check `status` before using `value`. In the examples above, the parser selects
+the object from the surrounding text and removes a trailing comma. The report
+lists both operations. Your decoder checks the integer and returns `2`.
+
+| Input | Default decision | What to inspect |
+| --- | --- | --- |
+| `prefix {"count":2,}` | Accepted | `report.transformations.operations` lists extraction and normalization |
+| `{"count":"two"}` | Rejected by the decoder | `report.checks.application_type` is `failed` |
+| `{"count":1,"count":2}` | Duplicate key | `error.code` is `duplicate_key` |
+| `{"count":1} {"count":2}` | Competing objects | `error.code` is `ambiguous_candidates` |
+
+The parser rejects duplicate keys, ambiguous candidates and integers outside
+the interoperable safe range before decoding. If you opt into first or last
+candidate selection, order in the original text decides. Truncation repair
+and nested salvage are independent options, both off by default.
+
+The [Pydantic and Zod recipes](recipes/README.md) show how to use existing
+validators. The report records whether the callback accepted the value.
+Coercions and discarded fields inside a callback stay opaque. Your code owns
+schema checks, application rules and permission to act. For a separate Rust
+example that validates tool arguments before dispatch, see the
+[MCP host recipe](https://github.com/llmserde/llmserde-client/tree/main/recipes/mcp-host).
 
 [Python API](python/README.md) · [Node API](node/README.md) ·
-[Core contract](https://github.com/llmserde/llmserde/blob/main/docs/rfcs/0004-acceptance-report.md)
+[Report contract](https://github.com/llmserde/llmserde/blob/main/docs/rfcs/0004-acceptance-report.md)
 
 ## Build and verify
 
-Use the sibling revisions in `release/manifest.json`, Rust 1.88 or later, and the
-locked build dependencies. In `python`, build with `maturin build --release
---locked`. In `node`, run `node ../scripts/node-tools.mjs install`, then
-`node ../scripts/node-tools.mjs napi build --platform --release`.
+The [contributor guide](CONTRIBUTING.md) covers the three sibling checkouts,
+Python and Node builds, and tests. The [release guide](release/README.md)
+explains how to verify installed artifacts against the pinned core fixtures.
 
-The packaging rehearsal builds eight Node targets and five Python targets.
-Build success is distinct from installation and execution: smoke jobs execute
-only their actual host architecture. Other targets remain build-only until run.
-The rehearsal installs artifacts outside the checkout and compares every complete
-reviewed acceptance envelope from the pinned core revision. It has no publishing
-capability. No universal performance or zero-overhead claim is made.
-
-## Ownership of Python integration code
-
-Python is a language, not a repository boundary:
-
-| Code | Authority | Runtime dependency |
-|---|---|---|
-| Native parsing, reports, Python/Node conversion and runtime-decoder callbacks | This bindings repository | Parsing core; local schema validator for the separate validation API |
-| Provider payload types and conversion | `llmserde-providers` | No HTTP client required |
-| Endpoint profiles, credentials and model requests | `llmserde-client`; CLI delegates to it | Optional Rust transport |
-| Optional Python SDK evaluation bridge | Authoritative providers corpus, exported to `llmserde-conformance` | Separately installed SDK in its own test environment |
-
-The OpenAI Python SDK bridge tests an external implementation. It is neither the
-llmserde Python package nor a Python model-client API. Installing the llmserde
-wheel does not install OpenAI, Hugging Face, or the corpus runner. Keep an existing
-model SDK in the application and pass its output text to `parse_with_report`.
-Provider completion/refusal evidence stays with that SDK response: the parser
-continues to report provider evidence as unavailable. Application authorization
-remains with the caller.
-
-Both native manifests explicitly disable core default features. Run
-`python3 scripts/check-dependency-boundary.py` to inspect the actual normal/build
-graphs and reject known provider, HTTP and TLS dependencies. This guard checks the
-resolved host graph; it is not an audit of every possible networking mechanism.
-Sibling manifests present for Cargo resolution are not proof that those crates
-are linked. The SDK replay's dependency lock is independent of these packages.
-
-`python3 scripts/check-dependency-boundary.py` checks the compiled normal/build
-dependency graph for both bindings against the forbidden provider/transport
-list; installed-artifact hashes and limits for a given build are recorded
-when that check and the platform smoke jobs run, not in this repository.
-
-[Executable Pydantic/Zod recipes](recipes/README.md) compose installed bindings
-with strict application decoders. Callback success or failure is recorded as
-`checks.application_type` in the returned envelope; the recipe keeps that
-envelope intact when recording its separate final application decision.
-
-For a full worked example of what happens on the far side of that decoder —
-schema validation before decoding, then a typed value — see the Rust MCP host
-recipe in `llmserde-client`:
-[`recipes/mcp-host`](https://github.com/llmserde/llmserde-client/tree/main/recipes/mcp-host).
-It is the reference flow for a typed model-output boundary. These bindings
-expose parsing, completeness checks and runtime-decoder composition. The
-consumer supplies the type check (Pydantic, Zod or equivalent); the binding
-records its outcome inside the report. Original-schema validation, application
-rules and execution authorization remain separate caller-owned steps.
-Nothing in this repository implements MCP.
+The bindings depend on the parsing core and a local schema validator. Keep
+your model SDK for HTTP requests and provider completion or refusal signals.
+The [SDK evaluation bridge](https://github.com/llmserde/llmserde-conformance/tree/main/examples/openai_sdk)
+runs separately from the bindings. Neither package installs a provider SDK.
 
 ## Contributing and security
 
-Patches, fixtures and provider reports are welcome — see
-[CONTRIBUTING.md](CONTRIBUTING.md).
-
-[SECURITY.md](SECURITY.md) explains how we handle vulnerability reports.
-
-## Contact
+[Report an issue or contribute a test](CONTRIBUTING.md) ·
+[Compatibility policy](COMPATIBILITY_POLICY.md) · [Security policy](SECURITY.md)
 
 General questions go to [hello@llmserde.org](mailto:hello@llmserde.org).
 Report suspected vulnerabilities privately to [security@llmserde.org](mailto:security@llmserde.org).
